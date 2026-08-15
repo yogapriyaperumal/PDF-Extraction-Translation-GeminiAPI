@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petition Viewer POC</title>
+    <!-- We use marked.js to convert the Markdown inside the JSON into HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .viewer-container {
+            background-color: white;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 24px;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .header h2 { margin: 0; color: #111827; }
+        .metadata-badge {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .content-area {
+            flex-grow: 1;
+            line-height: 1.6;
+            color: #374151;
+        }
+        /* Styling the Markdown Elements */
+        .content-area table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .content-area th, .content-area td { border: 1px solid #d1d5db; padding: 8px; text-align: left; }
+        .content-area th { background-color: #f9fafb; }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 2px solid #e5e7eb;
+        }
+        button {
+            padding: 10px 16px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+        #file-upload { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="viewer-container">
+    <div class="header">
+        <h2>Document Viewer Simulation</h2>
+        <input type="file" id="file-upload" accept=".json">
+        <div id="metadata-display"></div>
+    </div>
+
+    <div class="content-area" id="page-content">
+        <em>Please upload the generated JSON file to preview the document.</em>
+    </div>
+
+    <div class="controls">
+        <button id="prev-btn" disabled onclick="changePage(-1)">Previous</button>
+        <span id="page-indicator">Page 0 / 0</span>
+        <button id="next-btn" disabled onclick="changePage(1)">Next</button>
+    </div>
+</div>
+
+<script>
+    let documentData = null;
+    let currentPageIndex = 0;
+
+    // Listen for file upload
+    document.getElementById('file-upload').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    documentData = JSON.parse(e.target.result);
+                    currentPageIndex = 0; 
+                    renderPage();
+                } catch (error) {
+                    alert("Invalid JSON file.");
+                }
+            };
+            reader.readAsText(file);
+        }
+    });
+
+    function renderPage() {
+        if (!documentData) return;
+
+        // Update Metadata
+        const meta = documentData.document_metadata;
+        document.getElementById('metadata-display').innerHTML = `
+            <span class="metadata-badge">Language: ${meta.target_language}</span>
+            <span class="metadata-badge">Total Pages: ${meta.total_pages}</span>
+        `;
+
+        // Update Page Content using marked.js to render Markdown -> HTML
+        const page = documentData.pages[currentPageIndex];
+        const htmlContent = marked.parse(page.content_markdown, { breaks: true });
+        document.getElementById('page-content').innerHTML = htmlContent;
+
+        // Update Controls
+        document.getElementById('page-indicator').innerText = `Page ${page.page_number} / ${meta.total_pages}`;
+        document.getElementById('prev-btn').disabled = (currentPageIndex === 0);
+        document.getElementById('next-btn').disabled = (currentPageIndex === documentData.pages.length - 1);
+    }
+
+    function changePage(direction) {
+        currentPageIndex += direction;
+        renderPage();
+    }
+</script>
+
+</body>
+</html>

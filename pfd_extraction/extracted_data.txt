@@ -1,0 +1,20 @@
+UNIT-I
+
+INTRODUCTION TO MACHINE LEARNING
+
+MACHINE LEARNING:
+
+Machine learning is said as a subset of artificial intelligence that is mainly concerned with the development of algorithms which allow a computer to learn from the past data experience on their own. The term machine learning was first introduced by Arthur Samuel in 1959.
+
+DEFINITION :
+
+Machine learning enables a machine to automatically learn from data, improve performance from experiences and predict things without being explicitly programmed.
+
+Input past data -> Training -> [Machine learning algorithm] -> [Building Block models] -> Output
+                                                                 ^
+                                                                 |
+                                                              New data
+
+fig: Working of Machine learning
+
+A machine system learns from historical data, builds the prediction models and whenever it receives new data and predicts the output for it:
